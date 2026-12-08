@@ -1,0 +1,49 @@
+{
+  "publisher": "DRV Staffing LLC",
+  "contact_email": "daniel@drvstaffing.com",
+  "adsense_client": "ca-pub-XXXXXXXXXXXXXXXX",
+  "adsense_slots": {
+    "top": "",
+    "mid": "",
+    "bottom": ""
+  },
+  "legal_date": "2026-12-08",
+  "name": "Salary Explorer USA",
+  "slug": "salary-explorer-usa",
+  "site_url": "https://salary-explorer-usa.pages.dev",
+  "ga4_id": "G-W443MQ2HE4",
+  "indexnow_key": "25d0e4077080dd59229877e5aaa9a60b",
+  "description": "What jobs pay by title and city: BLS median pay for 26 occupations across 20 U.S. metros, adjusted for BEA cost of living, with a moving calculator and links to live federal openings.",
+  "og_tagline": "What 26 jobs pay in 20 U.S. metros, adjusted for cost of living",
+  "theme_color": "#0c6b4f",
+  "favicon_text": "$",
+  "jsonld_type": "WebApplication",
+  "app_category": "BusinessApplication",
+  "changefreq": "monthly",
+  "about_paras": [
+    "Salary Explorer USA shows what 26 common jobs pay in 20 large U.S. metro areas, using the Bureau of Labor Statistics' official Occupational Employment and Wage Statistics, and restates each salary at U.S.-average prices using the Bureau of Economic Analysis' Regional Price Parities.",
+    "Pick a job and a city to see the local median, where it sits in the national pay range, which metros pay most before and after cost of living, and what salary you would need to keep the same standard of living after a move."
+  ],
+  "sources": [
+    {
+      "name": "U.S. Bureau of Labor Statistics, Occupational Employment and Wage Statistics (OEWS)",
+      "url": "https://www.bls.gov/oes/",
+      "note": "median, mean and percentile pay and employment by occupation and metro (public domain)"
+    },
+    {
+      "name": "U.S. Bureau of Economic Analysis, Regional Price Parities",
+      "url": "https://www.bea.gov/data/prices-inflation/regional-price-parities-state-and-metro-area",
+      "note": "cost of living by metro, all items and housing (public domain)"
+    },
+    {
+      "name": "USAJobs",
+      "url": "https://www.usajobs.gov/",
+      "note": "links to live federal job openings"
+    }
+  ],
+  "update_note": "The page checks the official sources every month. BLS publishes new pay estimates once a year (each spring) and BEA new price parities once a year (each December); the page picks them up automatically.",
+  "disclaimer": "Figures are statistical estimates for comparison, not salary advice or an offer.",
+  "footer_note": "Data: U.S. Bureau of Labor Statistics and Bureau of Economic Analysis.",
+  "privacy_thirdparty": "All figures are stored in the page, so your browser does not contact BLS or BEA when you visit. The USAJobs button opens usajobs.gov in a new tab only when you press it. The calculator runs entirely in your browser.",
+  "data_date": "2026-12-08"
+}

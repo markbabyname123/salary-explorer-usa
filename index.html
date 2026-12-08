@@ -1,0 +1,418 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+
+<title>Salary Explorer by Job and City</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700;800&family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f4f6f3; --surface:#ffffff; --surface2:#eef2ec; --ink:#14231c; --muted:#5a6b61;
+  --line:#d8e0d7; --accent:#0c6b4f; --accent-ink:#ffffff; --accent-soft:#dff0e6;
+  --gold:#b07d1e; --gold-soft:#f7ecd2; --bad:#a33b2e; --bar:#0c6b4f; --bar2:#c9d8cc;
+  --shadow:0 1px 2px rgba(20,35,28,.06),0 8px 24px rgba(20,35,28,.06);
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#0e1512;--surface:#16211b;--surface2:#1c2a21;--ink:#e8f0ea;--muted:#9db3a6;--line:#2a3a30;
+  --accent:#2fae82;--accent-ink:#07130d;--accent-soft:#173528;--gold:#d9a94a;--gold-soft:#33290f;
+  --bad:#e08a7d;--bar:#2fae82;--bar2:#2a3a30;--shadow:none;}
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Public Sans",system-ui,sans-serif;line-height:1.5;
+  padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));}
+button,select,input{min-height:40px;font:inherit;color:inherit}
+a{color:var(--accent)}
+.wrap{max-width:1120px;margin:0 auto;padding:20px 16px 56px}
+h1,h2{font-family:"Source Serif 4",Georgia,serif;line-height:1.12;margin:0}
+h1{font-size:clamp(30px,5.4vw,48px);font-weight:700;letter-spacing:-.01em}
+h2{font-size:clamp(22px,3.4vw,30px);margin-bottom:6px}
+.lede{color:var(--muted);max-width:68ch;margin:10px 0 0;font-size:16.5px}
+.vintage{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 0}
+.vintage span{background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:5px 12px;font-size:13px;font-weight:600}
+.vintage b{color:var(--accent)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);padding:20px;margin-top:20px}
+.pick{display:grid;grid-template-columns:1.4fr 1fr;gap:14px}
+@media(max-width:640px){.pick{grid-template-columns:1fr}}
+label.f{display:block;font-size:13px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+label.f select,label.f input{width:100%;margin-top:6px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface);font-size:16px;text-transform:none;letter-spacing:0;font-weight:500}
+.answer{display:grid;grid-template-columns:1.2fr .8fr;gap:22px;margin-top:20px;align-items:start}
+@media(max-width:760px){.answer{grid-template-columns:1fr}}
+.q{font-size:17px;color:var(--muted);margin:0}
+.big{font-family:"Source Serif 4",Georgia,serif;font-size:clamp(46px,8vw,72px);font-weight:700;line-height:1.02;margin:4px 0}
+.big small{font-size:.34em;font-family:"Public Sans",sans-serif;font-weight:600;color:var(--muted)}
+.delta{font-weight:700}.up{color:var(--accent)}.down{color:var(--bad)}
+.statgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stat{background:var(--surface2);border-radius:12px;padding:12px 14px}
+.stat .k{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+.stat .v{font-size:20px;font-weight:800;margin-top:2px}
+.stat .s{font-size:13px;color:var(--muted)}
+.pbar{margin-top:22px}
+.pbar .track{position:relative;height:14px;border-radius:999px;background:linear-gradient(90deg,var(--bar2),var(--bar));margin:42px 4px 8px}
+.pbar .mark{position:absolute;top:-7px;width:4px;height:28px;border-radius:2px;background:var(--ink);transform:translateX(-50%)}
+.pbar .mark span{position:absolute;bottom:32px;left:50%;transform:translateX(-50%);white-space:nowrap;font-size:12.5px;font-weight:700;background:var(--ink);color:var(--bg);padding:2px 8px;border-radius:999px}
+.pbar .ends{display:flex;justify-content:space-between;font-size:13px;color:var(--muted)}
+.pbar .cap{font-size:13.5px;color:var(--muted);margin-top:8px}
+.btnrow{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+.btn{display:inline-flex;align-items:center;gap:8px;background:var(--accent);color:var(--accent-ink);font-weight:700;
+  padding:11px 18px;border-radius:999px;text-decoration:none;border:1px solid var(--accent);cursor:pointer;min-height:44px}
+.btn.ghost{background:transparent;color:var(--accent)}
+.btn:active{transform:translateY(1px)}
+.note{font-size:13.5px;color:var(--muted)}
+.seg{display:inline-flex;background:var(--surface2);border:1px solid var(--line);border-radius:999px;padding:3px;gap:2px;flex-wrap:wrap}
+.seg button{border:0;background:transparent;padding:8px 14px;border-radius:999px;font-weight:600;cursor:pointer;min-height:38px}
+.seg button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
+.toolbar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin:14px 0 6px}
+.rows{margin-top:8px}
+.row{display:grid;grid-template-columns:34px 1.5fr 1fr 1fr 1fr;gap:10px;align-items:center;width:100%;text-align:left;
+  background:none;border:0;border-bottom:1px solid var(--line);padding:12px 8px;cursor:pointer;border-radius:8px}
+.row:hover{background:var(--surface2)}
+.row.sel{background:var(--accent-soft)}
+.row .rank{font-weight:800;color:var(--muted)}
+.row .city{font-weight:700}
+.row .city small{display:block;font-weight:500;color:var(--muted);font-size:12.5px}
+.row .num{font-variant-numeric:tabular-nums}
+.row .num small{display:block;color:var(--muted);font-size:12.5px}
+.rowhead{display:grid;grid-template-columns:34px 1.5fr 1fr 1fr 1fr;gap:10px;padding:6px 8px;font-size:12px;font-weight:700;
+  text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+@media(max-width:680px){
+  .row,.rowhead{grid-template-columns:26px 1.4fr 1fr 1fr}
+  .row .hideM,.rowhead .hideM{display:none}
+}
+.insights{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:16px}
+@media(max-width:760px){.insights{grid-template-columns:1fr}}
+.insight{border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:var(--surface)}
+.insight .k{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--gold)}
+.insight .v{font-weight:800;font-size:17px;margin-top:3px}
+.insight p{margin:4px 0 0;color:var(--muted);font-size:14px}
+.jobgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px;margin-top:14px}
+.job{text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px 16px;cursor:pointer}
+.job:hover{border-color:var(--accent)}
+.job.sel{outline:2px solid var(--accent);outline-offset:-1px}
+.job .cat{font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--accent)}
+.job .name{font-weight:800;font-size:16.5px;margin:2px 0}
+.job .pay{font-family:"Source Serif 4",Georgia,serif;font-size:26px;font-weight:700}
+.job .sub{color:var(--muted);font-size:13px}
+.calc{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;align-items:end}
+@media(max-width:760px){.calc{grid-template-columns:1fr}}
+.calcout{background:var(--gold-soft);border-radius:14px;padding:16px;margin-top:16px;font-size:16px}
+.calcoutput b{font-size:20px}
+details{border:1px solid var(--line);border-radius:14px;padding:14px 18px;margin-top:12px;background:var(--surface)}
+summary{font-weight:700;cursor:pointer;padding:6px 0}
+pre{background:var(--surface2);border-radius:10px;padding:14px;overflow-x:auto;font-size:12.5px;line-height:1.55;white-space:pre-wrap;word-break:break-word}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+ol.steps li{margin:8px 0}
+.src{font-size:14px;color:var(--muted)}
+.src li{margin:6px 0}
+footer{margin-top:36px;color:var(--muted);font-size:13.5px;border-top:1px solid var(--line);padding-top:16px}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+</style>
+<!--SITEKIT:HEAD:START-->
+<meta name="description" content="What jobs pay by title and city: BLS median pay for 26 occupations across 20 U.S. metros, adjusted for BEA cost of living, with a moving calculator and links to live federal openings.">
+<link rel="canonical" href="https://salary-explorer-usa.pages.dev/">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Salary Explorer USA">
+<meta property="og:title" content="Salary Explorer by Job and City">
+<meta property="og:description" content="What jobs pay by title and city: BLS median pay for 26 occupations across 20 U.S. metros, adjusted for BEA cost of living, with a moving calculator and links to live federal openings.">
+<meta property="og:url" content="https://salary-explorer-usa.pages.dev/">
+<meta property="og:image" content="https://salary-explorer-usa.pages.dev/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Salary Explorer by Job and City">
+<meta name="twitter:description" content="What jobs pay by title and city: BLS median pay for 26 occupations across 20 U.S. metros, adjusted for BEA cost of living, with a moving calculator and links to live federal openings.">
+<meta name="theme-color" content="#0c6b4f">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebSite", "name": "Salary Explorer USA", "url": "https://salary-explorer-usa.pages.dev/", "description": "What jobs pay by title and city: BLS median pay for 26 occupations across 20 U.S. metros, adjusted for BEA cost of living, with a moving calculator and links to live federal openings.", "inLanguage": "en-US", "publisher": {"@type": "Organization", "name": "DRV Staffing LLC", "email": "daniel@drvstaffing.com"}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "Salary Explorer USA", "url": "https://salary-explorer-usa.pages.dev/", "description": "What jobs pay by title and city: BLS median pay for 26 occupations across 20 U.S. metros, adjusted for BEA cost of living, with a moving calculator and links to live federal openings.", "applicationCategory": "BusinessApplication", "operatingSystem": "Any", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "isBasedOn": ["https://www.bls.gov/oes/", "https://www.bea.gov/data/prices-inflation/regional-price-parities-state-and-metro-area", "https://www.usajobs.gov/"]}</script>
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-W443MQ2HE4"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-W443MQ2HE4');</script>
+<!-- AdSense is OFF: paste your publisher ID (ca-pub-...) into "adsense_client" in site.config.json and the build adds the AdSense script here. -->
+<style>
+.sk-foot{max-width:1120px;margin:28px auto 0;padding:18px 16px 40px;border-top:1px solid rgba(127,127,127,.35);font:14px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif;color:inherit;opacity:.92}
+.sk-foot nav{display:flex;flex-wrap:wrap;gap:6px 18px;margin-bottom:6px}.sk-foot a{color:inherit;font-weight:600;text-decoration:underline;text-underline-offset:3px;padding:6px 0;display:inline-block}
+.sk-foot p{margin:4px 0;font-size:13px;opacity:.85}
+.sk-ad{max-width:1120px;margin:18px auto;padding:0 16px;min-height:0}.sk-ad[hidden]{display:none!important}.sk-ad-label{font:11px/1.4 system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;opacity:.6;margin-bottom:4px}
+.sk-note{max-width:1120px;margin:14px auto;padding:12px 16px;border-radius:12px;border:1px solid rgba(127,127,127,.35);font:14px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+</style>
+<!--SITEKIT:HEAD:END-->
+</head>
+<body>
+<main class="wrap">
+  <h1>What does the job pay — <em>where you live?</em></h1>
+  <p class="lede">Median pay for 26 occupations across 20 U.S. metro areas, from the Bureau of Labor Statistics, with each city's cost of living from the Bureau of Economic Analysis — so a $150,000 salary in San Francisco can be compared honestly with $120,000 in Houston.</p>
+  <div class="vintage" aria-label="Data vintages">
+    <span>Pay: <b id="vPay">BLS OEWS, May 2025</b></span>
+    <span>Cost of living: <b id="vRpp">BEA Regional Price Parities, 2024</b></span>
+    <span>Openings: <b>USAJobs (live)</b></span>
+    <span>Data checked <b id="vChecked">Dec 8, 2026</b></span>
+  </div>
+
+  <section class="card" aria-label="Salary lookup">
+    <div class="pick">
+      <label class="f">Job title
+        <select id="jobSel"></select>
+      </label>
+      <label class="f">City / metro area
+        <select id="citySel"></select>
+      </label>
+    </div>
+    <div class="answer">
+      <div>
+        <p class="q" id="qLine"></p>
+        <p class="big" id="bigPay"></p>
+        <p id="deltaLine" style="margin:6px 0 0"></p>
+        <div class="pbar" aria-label="National pay distribution">
+          <div class="track"><div class="mark" id="pMark"><span id="pMarkLabel"></span></div></div>
+          <div class="ends"><span id="p10"></span><span>National median <b id="p50"></b></span><span id="p90"></span></div>
+          <p class="cap" id="pCap"></p>
+        </div>
+        <div class="btnrow">
+          <a class="btn" id="usaLink" target="_blank" rel="noopener">See live openings on USAJobs ↗</a>
+          <button class="btn ghost" id="csvBtn" type="button">Download the data (CSV)</button>
+        </div>
+        <p class="note">USAJobs lists federal openings only — the free, official feed. Private-sector postings for the same title will differ.</p>
+      </div>
+      <div class="statgrid" id="statGrid"></div>
+    </div>
+  </section>
+
+  <section class="card" aria-label="City ranking">
+    <h2 id="rankTitle">Where it pays most</h2>
+    <p class="note" style="margin:0">Ranked across the 20 metros tracked here. “Cost-adjusted” restates pay at U.S.-average prices (pay ÷ BEA price index × 100) — the number that tells you what the salary actually buys. Tap a city to load it above.</p>
+    <div class="toolbar">
+      <div class="seg" role="group" aria-label="Rank by">
+        <button id="sortNominal" aria-pressed="true" type="button">Highest pay</button>
+        <button id="sortAdjusted" aria-pressed="false" type="button">Best after cost of living</button>
+      </div>
+      <span class="note" id="rankNote"></span>
+    </div>
+    <div class="rowhead" aria-hidden="true"><span>#</span><span>Metro</span><span>Median pay</span><span>Cost-adjusted</span><span class="hideM">Jobs there</span></div>
+    <div class="rows" id="cityRows"></div>
+    <div class="insights" id="insights"></div>
+  </section>
+
+  <!--SITEKIT:AD-mid:START--><!-- AdSense slot "mid": hidden until adsense_client in site.config.json is a real ca-pub ID AND adsense_slots.mid has a display-unit slot ID. --><div class="sk-ad" data-ad-slot-name="mid" hidden aria-hidden="true"></div><!--SITEKIT:AD-mid:END-->
+  <section class="card" aria-label="Browse jobs">
+    <h2>Browse all 26 jobs</h2>
+    <p class="note" style="margin:0">National medians, <span class="vPayTxt">BLS OEWS May 2025</span>. Tap any job to see it city by city.</p>
+    <div class="toolbar">
+      <label class="f" style="flex:1;min-width:200px">Search jobs
+        <input id="jobSearch" type="search" placeholder="Try “nurse”, “electrician”, “data”…" autocomplete="off">
+      </label>
+      <label class="f">Field
+        <select id="catSel"><option value="">All fields</option></select>
+      </label>
+    </div>
+    <div class="jobgrid" id="jobGrid"></div>
+    <p class="note" id="jobEmpty" hidden>No jobs match that search in the 26 tracked here.</p>
+  </section>
+
+  <section class="card" aria-label="Equivalent salary calculator">
+    <h2>Moving? What salary keeps you whole?</h2>
+    <p class="note" style="margin-top:0">Uses BEA price levels only — taxes, rent-vs-own, and lifestyle will move the real number.</p>
+    <div class="calc">
+      <label class="f">Your salary ($/yr)<input id="calcAmt" type="number" inputmode="numeric" value="100000" min="0" step="1000"></label>
+      <label class="f">From<select id="calcFrom"></select></label>
+      <label class="f">To<select id="calcTo"></select></label>
+    </div>
+    <div class="calcout" id="calcOut" aria-live="polite"></div>
+  </section>
+
+  <section class="card" aria-label="How to read these numbers">
+    <h2>How to read these numbers</h2>
+    <details open>
+      <summary>Definitions and limits</summary>
+      <ul class="src">
+        <li><strong>Median</strong> is the middle worker: half earn more, half less. It is not a starting salary or an offer.</li>
+        <li>OEWS covers wage-and-salary workers (not self-employed) and counts part-time jobs; annual pay = hourly × 2,080. Equity, many bonuses, and overtime premiums are largely outside it.</li>
+        <li>Metro areas are the full metro (e.g., “Miami” = Miami–Fort Lauderdale–West Palm Beach), not city limits.</li>
+        <li>BEA price parities lag about two years and average the whole metro; housing (shown in the stats) varies far more than overall prices.</li>
+        <li>“—” means BLS did not publish that cell (too few workers to estimate reliably).</li>
+      </ul>
+    </details>
+  </section>
+
+  <!--SITEKIT:AD-bottom:START--><!-- AdSense slot "bottom": hidden until adsense_client in site.config.json is a real ca-pub ID AND adsense_slots.bottom has a display-unit slot ID. --><div class="sk-ad" data-ad-slot-name="bottom" hidden aria-hidden="true"></div><!--SITEKIT:AD-bottom:END-->
+  <footer>
+    Sources:
+    <a id="srcBls" href="https://www.bls.gov/oes/tables.htm" target="_blank" rel="noopener">BLS Occupational Employment &amp; Wage Statistics, <span class="vPayTxt2">May 2025</span></a> ·
+    <a href="https://apps.bea.gov/regional/zip/MARPP.zip" target="_blank" rel="noopener">BEA Regional Price Parities by metro, <span class="vRppTxt">2024</span> (MARPP)</a> ·
+    <a href="https://www.usajobs.gov/" target="_blank" rel="noopener">USAJobs</a>.
+    Data checked <span id="footChecked">Dec 8, 2026</span>; BLS publishes new OEWS estimates each spring and BEA new price parities each December, and this page picks them up automatically. Figures are estimates for comparison, not salary advice.
+  </footer>
+</main>
+
+<script>
+/*DATA:DATA:START*/var DATA = {"metros":[{"code":"35620","name":"New York","st":"NY","rpp":112.6,"housing":148.6,"full":"New York-Newark-Jersey City, NY-NJ"},{"code":"31080","name":"Los Angeles","st":"CA","rpp":113.6,"housing":170.4,"full":"Los Angeles-Long Beach-Anaheim, CA"},{"code":"16980","name":"Chicago","st":"IL","rpp":103.6,"housing":112.0,"full":"Chicago-Naperville-Elgin, IL-IN"},{"code":"19100","name":"Dallas–Fort Worth","st":"TX","rpp":103.1,"housing":117.9,"full":"Dallas-Fort Worth-Arlington, TX"},{"code":"26420","name":"Houston","st":"TX","rpp":98.6,"housing":104.5,"full":"Houston-Pasadena-The Woodlands, TX"},{"code":"47900","name":"Washington","st":"DC","rpp":108.9,"housing":151.1,"full":"Washington-Arlington-Alexandria, DC-VA-MD-WV"},{"code":"37980","name":"Philadelphia","st":"PA","rpp":102.6,"housing":113.1,"full":"Philadelphia-Camden-Wilmington, PA-NJ-DE-MD"},{"code":"12060","name":"Atlanta","st":"GA","rpp":100.1,"housing":111.0,"full":"Atlanta-Sandy Springs-Roswell, GA"},{"code":"33100","name":"Miami","st":"FL","rpp":114.2,"housing":155.6,"full":"Miami-Fort Lauderdale-West Palm Beach, FL"},{"code":"14460","name":"Boston","st":"MA","rpp":108.3,"housing":148.4,"full":"Boston-Cambridge-Newton, MA-NH"},{"code":"38060","name":"Phoenix","st":"AZ","rpp":103.3,"housing":121.2,"full":"Phoenix-Mesa-Chandler, AZ"},{"code":"41860","name":"San Francisco","st":"CA","rpp":115.6,"housing":194.7,"full":"San Francisco-Oakland-Fremont, CA"},{"code":"42660","name":"Seattle","st":"WA","rpp":111.1,"housing":151.3,"full":"Seattle-Tacoma-Bellevue, WA"},{"code":"19740","name":"Denver","st":"CO","rpp":105.8,"housing":146.9,"full":"Denver-Aurora-Centennial, CO"},{"code":"12420","name":"Austin","st":"TX","rpp":98.1,"housing":120.4,"full":"Austin-Round Rock-San Marcos, TX"},{"code":"45300","name":"Tampa","st":"FL","rpp":100.9,"housing":125.8,"full":"Tampa-St. Petersburg-Clearwater, FL"},{"code":"36740","name":"Orlando","st":"FL","rpp":101.4,"housing":123.4,"full":"Orlando-Kissimmee-Sanford, FL"},{"code":"38940","name":"Port St. Lucie","st":"FL","rpp":100.2,"housing":113.6,"full":"Port St. Lucie, FL"},{"code":"16740","name":"Charlotte","st":"NC","rpp":97.3,"housing":97.6,"full":"Charlotte-Concord-Gastonia, NC-SC"},{"code":"34980","name":"Nashville","st":"TN","rpp":96.3,"housing":104.6,"full":"Nashville-Davidson--Murfreesboro--Franklin, TN"}],"occs":[{"code":"151252","soc":"15-1252","name":"Software Developers","cat":"Technology","emp":1687890,"mean":148100,"p10":82460,"p25":105210,"median":135980,"p75":171980,"p90":214670,"med":[166830,160920,134380,133290,129440,154930,133040,132960,132650,166090,131750,186640,167280,137610,134120,130450,129620,128510,135920,126610],"memp":[121000,55540,40370,67030,22940,69060,28480,36300,18900,42310,29380,69030,92770,27010,31960,14230,13440,420,20820,7750]},{"code":"152051","soc":"15-2051","name":"Data Scientists","cat":"Technology","emp":262440,"mean":126800,"p10":67240,"p25":85660,"median":120230,"p75":158880,"p90":199130,"med":[135980,129740,107640,127750,106750,132200,109910,108940,127450,132040,114540,170110,164740,112520,127360,109990,106590,95190,132460,103020],"memp":[23160,9850,7940,10120,4060,9260,6480,6820,3040,7930,3480,10460,8370,4510,3730,1730,1440,40,4420,1360]},{"code":"151212","soc":"15-1212","name":"Information Security Analysts","cat":"Technology","emp":190650,"mean":132510,"p10":75090,"p25":97810,"median":129180,"p75":163500,"p90":199850,"med":[140470,129630,125310,133610,126370,148950,132560,131490,125310,136550,130360,162310,161780,136670,134100,118970,129440,110340,131440,null],"memp":[11330,4820,3480,7080,2110,16560,2710,4550,3300,5220,2590,3730,4700,3580,2390,2460,1890,70,2640,1480]},{"code":"151211","soc":"15-1211","name":"Computer Systems Analysts","cat":"Technology","emp":519530,"mean":114610,"p10":67340,"p25":82860,"median":105850,"p75":134110,"p90":167710,"med":[128340,121560,103490,122520,113440,127040,105050,119090,103650,129180,103770,134460,133690,127880,104590,105080,100780,87720,110790,99270],"memp":[26540,16900,14660,20000,8510,18620,8520,8300,9000,17470,9330,11180,19050,4190,6930,7100,4200,210,7870,4500]},{"code":"113021","soc":"11-3021","name":"Computer & Information Systems Managers","cat":"Technology","emp":670570,"mean":192160,"p10":107550,"p25":138060,"median":175140,"p75":220730,"p90":297510,"med":[215300,204370,173760,173810,172160,195190,173470,177970,169600,214960,169720,232890,214680,203340,176990,168470,171210,142500,176840,165970],"memp":[62430,23180,24950,30690,13090,20800,15090,14430,9190,20530,11510,23830,13170,7730,11050,6520,5190,220,8120,5640]},{"code":"151232","soc":"15-1232","name":"Computer User Support Specialists","cat":"Technology","emp":717190,"mean":67330,"p10":40980,"p25":49000,"median":61860,"p75":79040,"p90":100540,"med":[75690,75070,60730,60710,59250,77860,62210,62110,60500,77850,62310,89440,78330,75480,61990,61050,54430,59060,60220,58960],"memp":[36580,20660,19680,22600,12840,18510,12850,15980,13270,13580,14310,10770,15030,9960,9680,7410,7470,460,5250,4310]},{"code":"291141","soc":"29-1141","name":"Registered Nurses","cat":"Healthcare","emp":3379720,"mean":101420,"p10":68940,"p25":80330,"median":97550,"p75":112350,"p90":137470,"med":[119720,135560,100490,101420,99830,102710,101180,100490,91380,106180,100830,186610,128260,101130,97890,85470,83550,82090,90620,84040],"memp":[197740,109360,100240,76680,65910,46830,73790,56460,61670,64240,53700,41750,39900,30380,18920,38720,30150,5310,27010,25100]},{"code":"291171","soc":"29-1171","name":"Nurse Practitioners","cat":"Healthcare","emp":323040,"mean":137300,"p10":101340,"p25":117990,"median":132300,"p75":156700,"p90":174420,"med":[163340,161470,131740,130980,134560,134840,135700,132500,131340,147480,136270,219080,160090,134040,128050,128120,130640,128770,130310,122320],"memp":[21680,10060,6530,7310,5970,4050,6590,5950,5810,5990,5450,3110,null,2310,2700,4180,1950,410,1970,4540]},{"code":"291051","soc":"29-1051","name":"Pharmacists","cat":"Healthcare","emp":321970,"mean":140920,"p10":99290,"p25":129380,"median":140910,"p75":161840,"p90":174230,"med":[141320,157440,140880,138170,140470,150540,148740,139870,135210,139660,144490,177410,162870,157890,151290,137990,135010,135230,150580,137590],"memp":[20000,12450,8930,7230,6410,5260,6460,6120,6150,5280,5050,3670,4440,2630,1800,3460,2900,330,2530,2630]},{"code":"311131","soc":"31-1131","name":"Nursing Assistants","cat":"Healthcare","emp":1448910,"mean":42700,"p10":33940,"p25":37260,"median":42260,"p75":47220,"p90":51980,"med":[49270,47380,46940,38530,37970,45730,46220,39350,38010,47590,45290,56080,51990,49110,38550,37470,37690,37690,39430,39510],"memp":[79480,43090,45850,23420,19230,25520,30680,23260,23490,26130,13550,11790,16530,10350,5600,15120,12000,2680,13580,7420]},{"code":"132011","soc":"13-2011","name":"Accountants & Auditors","cat":"Business & Finance","emp":1449500,"mean":94750,"p10":56020,"p25":67020,"median":83680,"p75":109810,"p90":144090,"med":[105650,94360,82360,82620,85090,102140,85990,85820,80920,100150,80820,110730,99370,100020,83120,78990,78630,79430,92910,78080],"memp":[111930,70640,41360,37450,28400,41470,29370,30150,30950,37150,21360,25170,22100,22720,12480,14770,10410,1170,16820,11290]},{"code":"131111","soc":"13-1111","name":"Management Analysts","cat":"Business & Finance","emp":898280,"mean":113790,"p10":60640,"p25":77950,"median":101860,"p75":133370,"p90":171640,"med":[124390,104930,105090,102860,101120,126830,100920,101220,94290,135640,94900,126730,126340,102620,106600,95840,100420,98280,102920,102640],"memp":[67630,37060,37510,18010,9050,62360,15460,26870,16540,26450,13730,23560,16930,10380,6540,12470,8600,690,8000,6270]},{"code":"112021","soc":"11-2021","name":"Marketing Managers","cat":"Business & Finance","emp":395240,"mean":177770,"p10":90260,"p25":123020,"median":166790,"p75":216410,"p90":293610,"med":[192840,171900,165340,155460,153030,181260,166310,163500,135870,213910,132580,220480,175850,182470,164920,159990,143220,114990,166200,135370],"memp":[54730,18550,17400,16320,8930,8900,8270,6700,7530,11940,4060,11170,6720,4220,7170,null,3420,200,3830,3290]},{"code":"111021","soc":"11-1021","name":"General & Operations Managers","cat":"Business & Finance","emp":3503020,"mean":134940,"p10":50090,"p25":72320,"median":105770,"p75":167280,"p90":253390,"med":[157000,125830,109390,111010,119600,156460,121630,111410,105640,133800,98610,149990,146030,142330,117850,103670,100440,94910,112730,119990],"memp":[177850,104610,122930,125090,97320,112530,68730,69320,74960,70950,81520,43520,29370,22940,42190,35700,27430,3850,18380,23820]},{"code":"132052","soc":"13-2052","name":"Personal Financial Advisors","cat":"Business & Finance","emp":266800,"mean":156670,"p10":50190,"p25":72440,"median":105070,"p75":176790,"p90":357020,"med":[170050,124490,113210,null,98930,106230,116560,103990,125670,126530,103680,160610,114540,98740,95990,82580,98700,103430,99440,91040],"memp":[23980,13980,8370,6230,4130,4330,7390,4690,8390,null,5000,7130,3940,4700,2010,3660,2100,220,4850,1710]},{"code":"231011","soc":"23-1011","name":"Lawyers","cat":"Legal & Education","emp":754500,"mean":185840,"p10":78360,"p25":102990,"median":159670,"p75":221370,"p90":351600,"med":[208880,194410,165660,168510,157980,195190,170660,138210,160320,183350,135670,212500,164980,177380,153330,127490,136970,132360,157180,142540],"memp":[94610,41580,28320,17110,16810,46840,19040,18760,23270,20080,8820,18470,9210,11860,7540,8330,5890,570,5380,3990]},{"code":"252021","soc":"25-2021","name":"Elementary School Teachers","cat":"Legal & Education","emp":1388390,"mean":72650,"p10":47960,"p25":57710,"median":63970,"p75":81450,"p90":104340,"med":[96900,101860,78390,65070,64500,79470,78570,76570,58300,98060,59180,101860,102920,76910,61270,60120,60190,53610,58680,61460],"memp":[98900,44790,45840,27350,30980,30940,23380,23370,19910,20340,16560,17860,14560,12030,8450,11000,10950,1730,10770,8400]},{"code":"172051","soc":"17-2051","name":"Civil Engineers","cat":"Engineering & Trades","emp":367840,"mean":108670,"p10":68240,"p25":79930,"median":100840,"p75":129680,"p90":163220,"med":[107330,108640,100160,96920,100950,101780,99410,88000,83750,107670,90330,130160,116480,104710,100470,100570,100740,99220,102370,98650],"memp":[15590,16340,9760,8010,12140,8470,6160,6270,6850,7970,4690,10990,7680,9130,4940,4190,3720,240,3730,2090]},{"code":"472111","soc":"47-2111","name":"Electricians","cat":"Engineering & Trades","emp":757220,"mean":71490,"p10":42640,"p25":49430,"median":63190,"p75":83940,"p90":108510,"med":[79020,73810,102350,59010,59180,75930,74590,58650,58630,79910,61210,92830,101780,63150,60390,57450,50820,58540,59080,63340],"memp":[36550,20610,17720,20930,19730,16580,10090,13430,12990,13410,17240,9060,9750,10450,7340,7170,6970,1100,5250,6220]},{"code":"472152","soc":"47-2152","name":"Plumbers, Pipefitters & Steamfitters","cat":"Engineering & Trades","emp":465840,"mean":72170,"p10":44150,"p25":50190,"median":63800,"p75":85110,"p90":108420,"med":[78610,71110,103380,61250,61300,71860,74860,58380,57760,96760,63750,77880,95230,63900,62810,52000,55380,50990,58690,60100],"memp":[21040,15690,12750,11980,10980,9420,7150,5470,5930,9200,9270,5660,6350,5750,5260,4180,4040,730,3840,2760]},{"code":"499021","soc":"49-9021","name":"HVAC Mechanics & Installers","cat":"Engineering & Trades","emp":409670,"mean":64780,"p10":40050,"p25":48360,"median":61010,"p75":77060,"p90":95210,"med":[77990,73830,77960,59560,58940,71920,64580,58970,58040,78530,61170,78490,80100,71580,60820,50540,51460,57210,59840,60270],"memp":[21820,10720,7210,10910,7680,8730,8610,7060,9140,6050,8070,3980,3940,4360,3140,6090,5140,830,3860,3500]},{"code":"533032","soc":"53-3032","name":"Heavy & Tractor-Trailer Truck Drivers","cat":"Transport & Service","emp":2062040,"mean":59710,"p10":40140,"p25":47960,"median":58640,"p75":69120,"p90":79380,"med":[65040,60340,62300,59530,56840,59820,59370,59100,51580,64010,59770,66450,71240,63900,57110,50560,50250,48590,56120,60630],"memp":[65100,61270,62210,55670,49750,20430,32220,41830,29060,20090,30480,16450,21230,14320,10760,15840,15420,2060,18700,18860]},{"code":"333051","soc":"33-3051","name":"Police & Sheriff's Patrol Officers","cat":"Transport & Service","emp":670520,"mean":79200,"p10":47510,"p25":59290,"median":76210,"p75":97600,"p90":115120,"med":[105540,121980,107810,92910,74570,84000,89580,60910,79840,78180,85050,132000,115120,101970,82290,75710,63010,77070,63190,68780],"memp":[54270,24720,22680,16430,16250,14630,13160,11310,14710,11440,7860,7990,4520,4990,4540,5190,5400,1030,5770,4730]},{"code":"434051","soc":"43-4051","name":"Customer Service Representatives","cat":"Transport & Service","emp":2595750,"mean":46590,"p10":31750,"p25":36870,"median":44770,"p75":51780,"p90":63590,"med":[49590,48840,47100,44990,40380,46220,47070,42710,39560,49920,46410,57830,53550,48590,43720,42660,40530,38380,44980,45510],"memp":[125570,66590,75240,96930,65510,36750,41740,59990,63440,37780,68930,19930,25840,23560,32690,34150,35690,3030,26120,20770]},{"code":"271024","soc":"27-1024","name":"Graphic Designers","cat":"Transport & Service","emp":197830,"mean":70560,"p10":39520,"p25":49040,"median":62960,"p75":81830,"p90":104910,"med":[79280,72400,66490,63780,58400,85420,63090,62680,61870,78270,59090,92050,76720,72500,65060,62900,62360,60030,59810,60370],"memp":[15160,13810,6590,4790,2770,4420,3360,4060,3950,3560,2810,3870,2710,2590,1880,1870,1980,140,1640,1590]},{"code":"419021","soc":"41-9021","name":"Real Estate Brokers","cat":"Transport & Service","emp":46100,"mean":83950,"p10":37110,"p25":46480,"median":73220,"p75":103360,"p90":143300,"med":[null,91770,67320,67220,64490,87670,null,null,71460,null,74260,null,82790,61850,71300,null,94990,64680,95320,62350],"memp":[1460,null,800,null,null,null,990,null,970,null,null,null,null,null,null,null,null,null,150,170]}],"meta":{"oews_year":2025,"rpp_year":2024,"checked":"2026-12-08"}};/*DATA:DATA:END*/
+var metros = DATA.metros, occs = DATA.occs, META = DATA.meta;
+(function(){var M=META,ck=new Date(M.checked+"T12:00:00Z").toLocaleDateString("en-US",{month:"short",day:"numeric",year:"numeric",timeZone:"UTC"});
+ document.getElementById("vPay").textContent="BLS OEWS, May "+M.oews_year;document.getElementById("vRpp").textContent="BEA Regional Price Parities, "+M.rpp_year;
+ document.getElementById("vChecked").textContent=ck;document.getElementById("footChecked").textContent=ck;
+ document.querySelectorAll(".vPayTxt").forEach(function(e){e.textContent="BLS OEWS May "+M.oews_year});
+ document.querySelectorAll(".vPayTxt2").forEach(function(e){e.textContent="May "+M.oews_year});
+ document.querySelectorAll(".vRppTxt").forEach(function(e){e.textContent=M.rpp_year});
+ document.getElementById("srcBls").href="https://www.bls.gov/oes/"+M.oews_year+"/may/oessrcma.htm";})();
+var state = { job: 6, city: 8, sort: "nominal" }; /* Registered Nurses, Miami */
+function $(id){ return document.getElementById(id); }
+function money(n){ return n==null ? "—" : "$" + Math.round(n).toLocaleString("en-US"); }
+function num(n){ return n==null ? "—" : n.toLocaleString("en-US"); }
+function adj(pay, rpp){ return pay==null ? null : pay / rpp * 100; }
+function pct(x){ return (x>=0?"+":"") + x.toFixed(1) + "%"; }
+
+function fillSelects(){
+  var js = $("jobSel");
+  occs.forEach(function(o,i){ var op=document.createElement("option"); op.value=i; op.textContent=o.name; js.appendChild(op); });
+  ["citySel","calcFrom","calcTo"].forEach(function(id){
+    var s=$(id);
+    metros.forEach(function(m,i){ var op=document.createElement("option"); op.value=i; op.textContent=m.name+", "+m.st; s.appendChild(op); });
+  });
+  var cats=[]; occs.forEach(function(o){ if(cats.indexOf(o.cat)<0) cats.push(o.cat); });
+  cats.forEach(function(c){ var op=document.createElement("option"); op.value=c; op.textContent=c; $("catSel").appendChild(op); });
+  js.value=state.job; $("citySel").value=state.city;
+  $("calcFrom").value=11; $("calcTo").value=4; /* SF -> Houston */
+}
+
+function renderAnswer(){
+  var o=occs[state.job], m=metros[state.city];
+  var pay=o.med[state.city];
+  $("qLine").textContent = o.name + " in the " + m.full + " metro area earn a median of";
+  $("bigPay").innerHTML = pay==null ? "Not published" : money(pay) + " <small>/ year · " + money(pay/2080) + "/hr</small>";
+  var d = pay==null ? null : (pay/o.median-1)*100;
+  $("deltaLine").innerHTML = pay==null
+    ? "BLS did not publish a reliable estimate for this cell. National median: <b>"+money(o.median)+"</b>."
+    : "<span class='delta "+(d>=0?"up":"down")+"'>"+pct(d)+"</span> vs the national median of <b>"+money(o.median)+"</b> for "+o.name.toLowerCase()+".";
+  var a = adj(pay, m.rpp);
+  var stats=[
+    ["Feels like (U.S. prices)", money(a), "after "+m.name+"'s price level of "+m.rpp],
+    ["Cost of living", m.rpp.toFixed(1), "U.S. average = 100 · housing "+m.housing.toFixed(1)],
+    ["Jobs in this metro", num(o.memp[state.city]), o.name.toLowerCase()+" employed here"],
+    ["National mean pay", money(o.mean), num(o.emp)+" employed in the U.S."],
+    ["Middle half nationally", money(o.p25)+" – "+money(o.p75), "25th to 75th percentile"],
+    ["Occupation code", "SOC "+o.soc, o.cat]
+  ];
+  $("statGrid").innerHTML = stats.map(function(s){
+    return "<div class='stat'><div class='k'>"+s[0]+"</div><div class='v'>"+s[1]+"</div><div class='s'>"+s[2]+"</div></div>";
+  }).join("");
+  /* percentile bar */
+  var lo=o.p10, hi=o.p90;
+  $("p10").textContent="10th "+money(lo); $("p50").textContent=money(o.median); $("p90").textContent="90th "+money(hi);
+  var pos = pay==null ? 50 : Math.max(2, Math.min(98, (pay-lo)/(hi-lo)*100));
+  $("pMark").style.left = pos+"%";
+  $("pMarkLabel").textContent = m.name+" "+money(pay);
+  $("pCap").textContent = "National pay spread for "+o.name.toLowerCase()+" (10th–90th percentile, BLS May "+META.oews_year+"). The marker is the "+m.name+" metro median — where the typical local worker sits in the national distribution.";
+  var kw = o.name.replace(/&/g,"and");
+  $("usaLink").href = "https://www.usajobs.gov/Search/Results?k="+encodeURIComponent(kw)+"&l="+encodeURIComponent(m.name+", "+m.st);
+  $("usaLink").textContent = "Live federal openings: "+o.name+" near "+m.name+" ↗";
+}
+
+function cityRanking(){
+  var o=occs[state.job];
+  var rows = metros.map(function(m,i){
+    return { i:i, m:m, pay:o.med[i], a:adj(o.med[i],m.rpp), emp:o.memp[i] };
+  }).filter(function(r){ return r.pay!=null; });
+  rows.sort(function(x,y){ return state.sort==="nominal" ? y.pay-x.pay : y.a-x.a; });
+  return rows;
+}
+
+function renderRanking(){
+  var o=occs[state.job], rows=cityRanking();
+  $("rankTitle").textContent = "Where "+o.name.toLowerCase()+" pay most";
+  $("rankNote").textContent = rows.length+" of "+metros.length+" metros publish this job";
+  $("cityRows").innerHTML = rows.map(function(r,idx){
+    var vs=(r.pay/o.median-1)*100;
+    return "<button type='button' class='row"+(r.i===state.city?" sel":"")+"' data-city='"+r.i+"'>"
+      +"<span class='rank'>"+(idx+1)+"</span>"
+      +"<span class='city'>"+r.m.name+", "+r.m.st+"<small>prices "+r.m.rpp.toFixed(1)+" · housing "+r.m.housing.toFixed(1)+"</small></span>"
+      +"<span class='num'><b>"+money(r.pay)+"</b><small class='"+(vs>=0?"up":"down")+"'>"+pct(vs)+" vs U.S.</small></span>"
+      +"<span class='num'>"+money(r.a)+"<small>at U.S.-average prices</small></span>"
+      +"<span class='num hideM'>"+num(r.emp)+"<small>employed</small></span></button>";
+  }).join("");
+  Array.prototype.forEach.call($("cityRows").querySelectorAll(".row"), function(el){
+    el.addEventListener("click", function(){
+      state.city=+el.getAttribute("data-city"); $("citySel").value=state.city;
+      renderAnswer(); renderRanking();
+      window.scrollTo({top:0,behavior:"smooth"});
+    });
+  });
+  var byPay=rows.slice().sort(function(x,y){return y.pay-x.pay;});
+  var byAdj=rows.slice().sort(function(x,y){return y.a-x.a;});
+  var top=byPay[0], best=byAdj[0], low=byPay[byPay.length-1];
+  var spread = top.pay-low.pay;
+  $("insights").innerHTML =
+    ins("Highest paycheck", top.m.name+" · "+money(top.pay), pct((top.pay/o.median-1)*100)+" above the national median — before "+top.m.name+"'s "+top.m.rpp.toFixed(1)+" price level takes its cut.")
+    + ins("Best after cost of living", best.m.name+" · "+money(best.a), money(best.pay)+" there buys what "+money(best.a)+" buys at U.S.-average prices (index "+best.m.rpp.toFixed(1)+").")
+    + ins("The city gap", money(spread)+" a year", "Between the highest-paying metro ("+top.m.name+") and the lowest of the "+metros.length+" ("+low.m.name+", "+money(low.pay)+") for the same job title.");
+}
+function ins(k,v,p){ return "<div class='insight'><div class='k'>"+k+"</div><div class='v'>"+v+"</div><p>"+p+"</p></div>"; }
+
+function renderJobs(){
+  var q=$("jobSearch").value.trim().toLowerCase(), cat=$("catSel").value;
+  var list=occs.map(function(o,i){return {o:o,i:i};}).filter(function(x){
+    return (!cat || x.o.cat===cat) && (!q || x.o.name.toLowerCase().indexOf(q)>=0 || x.o.cat.toLowerCase().indexOf(q)>=0);
+  }).sort(function(a,b){ return b.o.median-a.o.median; });
+  $("jobEmpty").hidden = list.length>0;
+  $("jobGrid").innerHTML = list.map(function(x){
+    return "<button type='button' class='job"+(x.i===state.job?" sel":"")+"' data-job='"+x.i+"'>"
+      +"<div class='cat'>"+x.o.cat+"</div><div class='name'>"+x.o.name+"</div>"
+      +"<div class='pay'>"+money(x.o.median)+"</div>"
+      +"<div class='sub'>national median · "+num(x.o.emp)+" jobs · top metro "+topMetro(x.o)+"</div></button>";
+  }).join("");
+  Array.prototype.forEach.call($("jobGrid").querySelectorAll(".job"), function(el){
+    el.addEventListener("click", function(){
+      state.job=+el.getAttribute("data-job"); $("jobSel").value=state.job;
+      renderAnswer(); renderRanking(); renderJobs();
+      window.scrollTo({top:0,behavior:"smooth"});
+    });
+  });
+}
+function topMetro(o){
+  var best=-1,bi=0;
+  o.med.forEach(function(v,i){ if(v!=null && v>best){best=v;bi=i;} });
+  return metros[bi].name+" "+money(best);
+}
+
+function renderCalc(){
+  var amt=parseFloat($("calcAmt").value)||0;
+  var f=metros[+$("calcFrom").value], t=metros[+$("calcTo").value];
+  var need=amt*t.rpp/f.rpp, diff=need-amt;
+  $("calcOut").innerHTML = money(amt)+" in <b>"+f.name+"</b> (prices "+f.rpp.toFixed(1)+") needs <b>"+money(need)+"</b> in <b>"+t.name+"</b> (prices "+t.rpp.toFixed(1)+") to buy the same basket — "
+    + (Math.abs(diff)<1 ? "the same salary." : "<b>"+money(Math.abs(diff))+" "+(diff>0?"more":"less")+"</b> a year.");
+}
+
+function downloadCsv(){
+  var lines=["job,soc,category,metro,state,median_pay_may"+META.oews_year+",metro_employment,national_median,bea_rpp_"+META.rpp_year+",bea_housing_rpp_"+META.rpp_year+",cost_adjusted_pay"];
+  occs.forEach(function(o){
+    metros.forEach(function(m,i){
+      lines.push([JSON.stringify(o.name),o.soc,JSON.stringify(o.cat),JSON.stringify(m.full),m.st,
+        o.med[i]==null?"":o.med[i], o.memp[i]==null?"":o.memp[i], o.median, m.rpp, m.housing,
+        o.med[i]==null?"":Math.round(adj(o.med[i],m.rpp))].join(","));
+    });
+  });
+  var blob=new Blob([lines.join("\n")],{type:"text/csv"});
+  var a=document.createElement("a"); a.href=URL.createObjectURL(blob);
+  a.download="salary-explorer-bls-may"+META.oews_year+"-bea"+META.rpp_year+".csv"; document.body.appendChild(a); a.click();
+  setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); },400);
+}
+
+fillSelects(); renderAnswer(); renderRanking(); renderJobs(); renderCalc();
+$("jobSel").addEventListener("change",function(){ state.job=+this.value; renderAnswer(); renderRanking(); renderJobs(); });
+$("citySel").addEventListener("change",function(){ state.city=+this.value; renderAnswer(); renderRanking(); });
+$("sortNominal").addEventListener("click",function(){ state.sort="nominal"; this.setAttribute("aria-pressed","true"); $("sortAdjusted").setAttribute("aria-pressed","false"); renderRanking(); });
+$("sortAdjusted").addEventListener("click",function(){ state.sort="adjusted"; this.setAttribute("aria-pressed","true"); $("sortNominal").setAttribute("aria-pressed","false"); renderRanking(); });
+$("jobSearch").addEventListener("input",renderJobs);
+$("catSel").addEventListener("change",renderJobs);
+["calcAmt","calcFrom","calcTo"].forEach(function(id){ $(id).addEventListener("input",renderCalc); $(id).addEventListener("change",renderCalc); });
+$("csvBtn").addEventListener("click",downloadCsv);
+</script>
+<!--SITEKIT:FOOT:START--><footer class="sk-foot" aria-label="Site links"><nav><a href="/">Home</a><a href="/about/">About</a><a href="/privacy/">Privacy</a><a href="/contact/">Contact</a></nav><p>&copy; 2026 DRV Staffing LLC. Data: U.S. Bureau of Labor Statistics and Bureau of Economic Analysis.</p></footer><script>(function(){var F='__skv';function sync(t){try{t[F]=t.value}catch(e){}}
+document.addEventListener('input',function(e){sync(e.target)},true);
+document.addEventListener('change',function(e){var t=e.target;if(!t||t.tagName==='SELECT'||!('value' in t))return;if(t[F]!==t.value){sync(t);t.dispatchEvent(new Event('input',{bubbles:true}))}},true);
+function replay(){var els=document.querySelectorAll('input,select,textarea');for(var i=0;i<els.length;i++){var t=els[i],d=false;
+if(t.type==='checkbox'||t.type==='radio'){d=t.checked!==t.defaultChecked}else if(t.tagName==='SELECT'){for(var j=0;j<t.options.length;j++){if(t.options[j].selected!==t.options[j].defaultSelected){d=true;break}}}else if(t.type!=='hidden'&&t.type!=='file'){d=t.value!==t.defaultValue}
+if(d){sync(t);t.dispatchEvent(new Event('input',{bubbles:true}));t.dispatchEvent(new Event('change',{bubbles:true}))}}}
+window.addEventListener('pageshow',function(){setTimeout(replay,0)});})();</script><!--SITEKIT:FOOT:END-->
+</body>
+</html>
