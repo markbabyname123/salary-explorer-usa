@@ -2,7 +2,7 @@
 
 What jobs pay by title and city: BLS median pay for 26 occupations across 20 U.S. metros, adjusted for BEA cost of living, with a moving calculator and links to live federal openings.
 
-- Live: https://salary-explorer-usa.pages.dev/  (Cloudflare Pages project `salary-explorer-usa`, account c52d4a99df796c54e477605f02dbfcf8)
+- Live: https://salarybyjobandcity.com/  (Cloudflare Pages project `salary-explorer-usa`, account c52d4a99df796c54e477605f02dbfcf8)
 - Owner: DRV Staffing LLC (Daniel Vahab). Cost: $0 (GitHub Actions free minutes + Cloudflare Pages free tier).
 - Updates: GitHub Actions workflow `.github/workflows/update.yml`, monthly, plus a manual **Run workflow** button (Actions tab). It refreshes the data, rebuilds and redeploys. Nothing depends on any personal computer or assistant.
 

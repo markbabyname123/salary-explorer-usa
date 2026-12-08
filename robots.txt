@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://salary-explorer-usa.pages.dev/sitemap.xml
+Sitemap: https://salarybyjobandcity.com/sitemap.xml
